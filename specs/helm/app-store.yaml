@@ -359,6 +359,7 @@ paths:
                     status: "Bad Request"
                     errors:
                       - code: "11003"
+                        businessCode: VALIDATION_FAILED
                         userMessage: "Invalid query parameter 'installed-app-id': must be a valid positive integer"
                         internalMessage: "strconv.Atoi: parsing \"abc\": invalid syntax"
                 invalid_env_id:
@@ -368,6 +369,7 @@ paths:
                     status: "Bad Request"
                     errors:
                       - code: "11003"
+                        businessCode: VALIDATION_FAILED
                         userMessage: "Invalid query parameter 'env-id': must be a valid positive integer"
                         internalMessage: "strconv.Atoi: parsing \"xyz\": invalid syntax"
         '401':
@@ -384,6 +386,7 @@ paths:
                     status: "Unauthorized"
                     errors:
                       - code: "11010"
+                        businessCode: UNAUTHORIZED
                         userMessage: "Authentication required. Please log in to continue."
                         internalMessage: "unauthorized"
         '403':
@@ -416,6 +419,7 @@ paths:
                     status: "Not Found"
                     errors:
                       - code: "11006"
+                        businessCode: RESOURCE_NOT_FOUND
                         userMessage: "Installed app with ID '2' not found in environment '1'"
                         internalMessage: "sql: no rows in result set"
         '500':
@@ -432,6 +436,7 @@ paths:
                     status: "Internal Server Error"
                     errors:
                       - code: "11009"
+                        businessCode: UNKNOWN
                         userMessage: "An unexpected error occurred while retrieving the installed app details"
                         internalMessage: "database connection failed"
       security:
@@ -533,6 +538,7 @@ paths:
                     status: "Bad Request"
                     errors:
                       - code: "11001"
+                        businessCode: VALIDATION_FAILED
                         userMessage: "Invalid path parameter 'installedAppVersionId': must be a valid positive integer"
                         internalMessage: "strconv.Atoi: parsing \"abc\": invalid syntax"
                 outdated_values:
@@ -542,6 +548,7 @@ paths:
                     status: "Bad Request"
                     errors:
                       - code: "400"
+                        businessCode: VALUES_OUTDATED
                         userMessage: "values are outdated. please fetch the latest version and try again"
                         internalMessage: "sql: no rows in result set"
         '401':
@@ -558,6 +565,7 @@ paths:
                     status: "Unauthorized"
                     errors:
                       - code: "11010"
+                        businessCode: UNAUTHORIZED
                         userMessage: "Authentication required. Please log in to continue."
                         internalMessage: "unauthorized"
         '403':
@@ -590,6 +598,7 @@ paths:
                     status: "Not Found"
                     errors:
                       - code: "11006"
+                        businessCode: RESOURCE_NOT_FOUND
                         userMessage: "Installed app version with ID '2' not found"
                         internalMessage: "sql: no rows in result set"
         '500':
@@ -606,6 +615,7 @@ paths:
                     status: "Internal Server Error"
                     errors:
                       - code: "11009"
+                        businessCode: UNKNOWN
                         userMessage: "An unexpected error occurred while retrieving the installed app version"
                         internalMessage: "database connection failed"
       security:

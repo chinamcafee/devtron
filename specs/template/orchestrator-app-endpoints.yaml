@@ -457,6 +457,7 @@ paths:
                     status: "Bad Request"
                     errors:
                       - code: "11001"
+                        businessCode: VALIDATION_FAILED
                         userMessage: "Invalid path parameter 'appId': must be a valid integer"
                         internalMessage: "strconv.Atoi: parsing \"abc\": invalid syntax"
                 invalid_chart_ref_id:
@@ -466,6 +467,7 @@ paths:
                     status: "Bad Request"
                     errors:
                       - code: "11001"
+                        businessCode: VALIDATION_FAILED
                         userMessage: "Invalid path parameter 'chartRefId': must be a valid integer"
                         internalMessage: "strconv.Atoi: parsing \"xyz\": invalid syntax"
                 app_not_found:
@@ -491,6 +493,7 @@ paths:
                     status: "Unauthorized"
                     errors:
                       - code: "11010"
+                        businessCode: UNAUTHORIZED
                         userMessage: "Authentication required"
                         internalMessage: "unauthorized"
         '403':
@@ -532,6 +535,7 @@ paths:
                     status: "Internal Server Error"
                     errors:
                       - code: "11009"
+                        businessCode: UNKNOWN
                         userMessage: "An unexpected error occurred while retrieving template data"
                         internalMessage: "database connection failed"
       security:

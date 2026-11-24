@@ -84,6 +84,7 @@ paths:
                     status: "Bad Request"
                     errors:
                       - internalMessage: "request err, ChangeChartRef"
+                        businessCode: VALIDATION_FAILED
                         userMessage: "Invalid request payload"
                 invalid_field_values:
                   summary: Invalid field values
@@ -108,6 +109,7 @@ paths:
                     status: "Unauthorized"
                     errors:
                       - internalMessage: "unauthorized user"
+                        businessCode: UNAUTHORIZED
                         userMessage: "Please login to continue"
         '404':
           description: |
@@ -125,6 +127,7 @@ paths:
                     status: "Not Found"
                     errors:
                       - internalMessage: "env properties not found"
+                        businessCode: RESOURCE_NOT_FOUND
                         userMessage: "Environment configuration not found"
         '422':
           description: |
@@ -159,6 +162,7 @@ paths:
                     status: "Internal Server Error"
                     errors:
                       - internalMessage: "validation err, ChangeChartRef"
+                        businessCode: UNKNOWN
                         userMessage: "Chart reference validation failed"
                 service_error:
                   summary: Service error
@@ -167,6 +171,7 @@ paths:
                     status: "Internal Server Error"
                     errors:
                       - internalMessage: "service err, ChangeChartRef"
+                        businessCode: UNKNOWN
                         userMessage: "Failed to update chart reference"
 
 components:
@@ -270,6 +275,7 @@ components:
         status: "Bad Request"
         errors:
           - internalMessage: "validation failed"
+            businessCode: VALIDATION_FAILED
             userMessage: "Invalid request parameters"
 
     ErrorDetail:
@@ -285,4 +291,5 @@ components:
           example: "Application ID is required"
       example:
         internalMessage: "validation failed for field 'appId': required"
+        businessCode: VALIDATION_FAILED
         userMessage: "Application ID is required"

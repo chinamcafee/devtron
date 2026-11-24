@@ -127,6 +127,7 @@ paths:
                     errors:
                       - code: "400"
                         internalMessage: "Key: 'CiMaterialPatchRequest.AppId' Error:Field validation for 'AppId' failed on the 'required' tag"
+                        businessCode: VALIDATION_FAILED
                         userMessage: "AppId is required"
                 non_custom_app:
                   summary: Non-Custom App
@@ -154,6 +155,7 @@ paths:
                     errors:
                       - code: "401"
                         internalMessage: "Unauthorized User"
+                        businessCode: UNAUTHORIZED
                         userMessage: "Unauthorized User"
                 invalid_token:
                   summary: Invalid Token
@@ -164,6 +166,7 @@ paths:
                     errors:
                       - code: "401"
                         internalMessage: "Invalid token"
+                        businessCode: UNAUTHORIZED
                         userMessage: "Invalid authentication token"
         "403":
           description: Forbidden - User doesn't have permission to update this app
@@ -198,6 +201,7 @@ paths:
                     errors:
                       - code: "000"
                         internalMessage: "[{unique pipeline was not found, for the given appId and environmentId}]"
+                        businessCode: UNKNOWN
                         userMessage: "unique pipeline was not found, for the given appId and environmentId"
                 multiple_pipelines:
                   summary: Multiple Pipelines Found
@@ -208,6 +212,7 @@ paths:
                     errors:
                       - code: "000"
                         internalMessage: "[{multiple pipelines found for the given appId and environmentId}]"
+                        businessCode: UNKNOWN
                         userMessage: "multiple pipelines found for the given appId and environmentId"
                 database_error:
                   summary: Database Error
@@ -218,6 +223,7 @@ paths:
                     errors:
                       - code: "000"
                         internalMessage: "[{database connection error}]"
+                        businessCode: UNKNOWN
                         userMessage: "Database operation failed"
 
 # Components

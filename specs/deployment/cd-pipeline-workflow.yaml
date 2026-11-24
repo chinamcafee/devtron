@@ -133,6 +133,7 @@ paths:
                     errors:
                       - code: "000"
                         internalMessage: "invalid appId: must be positive integer"
+                        businessCode: VALIDATION_FAILED
                         userMessage: "Invalid application ID provided"
         '401':
           description: Unauthorized - Invalid or missing authentication token
@@ -161,6 +162,7 @@ paths:
                     errors:
                       - code: "11006"
                         internalMessage: "cd pipeline not found"
+                        businessCode: RESOURCE_NOT_FOUND
                         userMessage: "CD pipeline not found for the specified application and environment"
         '500':
           description: Internal server error
@@ -477,6 +479,7 @@ paths:
                     errors:
                       - code: "11006"
                         internalMessage: "workflow artifacts not found or expired"
+                        businessCode: RESOURCE_NOT_FOUND
                         userMessage: "Workflow artifacts are not available for download"
         '500':
           description: Internal server error

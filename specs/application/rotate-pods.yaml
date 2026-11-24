@@ -150,6 +150,7 @@ paths:
                     errors:
                       - code: "000"
                         internalMessage: "validation failed for field 'appId': required"
+                        businessCode: VALIDATION_FAILED
                         userMessage: "Application ID is required"
                 missing_resources:
                   summary: Missing resources
@@ -176,6 +177,7 @@ paths:
                     errors:
                       - code: "000"
                         internalMessage: "invalid or missing authentication token"
+                        businessCode: UNAUTHORIZED
                         userMessage: "Authentication required"
         '403':
           description: Forbidden - Insufficient permissions
@@ -209,6 +211,7 @@ paths:
                     errors:
                       - code: "11006"
                         internalMessage: "resource not found"
+                        businessCode: RESOURCE_NOT_FOUND
                         userMessage: "Application not found"
                 env_not_found:
                   summary: Environment not found
@@ -218,6 +221,7 @@ paths:
                     errors:
                       - code: "11006"
                         internalMessage: "resource not found"
+                        businessCode: RESOURCE_NOT_FOUND
                         userMessage: "Environment not found"
         '500':
           description: Internal server error
@@ -234,6 +238,7 @@ paths:
                     errors:
                       - code: "000"
                         internalMessage: "failed to rotate pods: cluster connection error"
+                        businessCode: UNKNOWN
                         userMessage: "Failed to rotate pods due to server error"
 
 components:
@@ -431,6 +436,7 @@ components:
         errors:
           - code: "000"
             internalMessage: "validation failed"
+            businessCode: VALIDATION_FAILED
             userMessage: "Invalid request parameters"
 
     ErrorDetail:

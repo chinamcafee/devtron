@@ -115,6 +115,7 @@ paths:
                     status: "Bad Request"
                     errors:
                       - internalMessage: "Key: 'InstallAppVersionDTO.ReferenceValueId' Error:Field validation for 'ReferenceValueId' failed on the 'required' tag"
+                        businessCode: VALIDATION_FAILED
                         userMessage: "ReferenceValueId is required"
                 invalid_reference_kind:
                   summary: Invalid reference value kind
@@ -139,6 +140,7 @@ paths:
                     status: "Unauthorized"
                     errors:
                       - internalMessage: "unauthorized user"
+                        businessCode: UNAUTHORIZED
                         userMessage: "Please login to continue"
         '403':
           description: |
@@ -171,6 +173,7 @@ paths:
                     status: "Not Found"
                     errors:
                       - internalMessage: "installed app not found"
+                        businessCode: RESOURCE_NOT_FOUND
                         userMessage: "Application not found"
         '500':
           description: |
@@ -188,6 +191,7 @@ paths:
                     status: "Internal Server Error"
                     errors:
                       - internalMessage: "application spec is invalid"
+                        businessCode: UNKNOWN
                         userMessage: "Application spec is invalid, please check provided chart values"
 
 components:
@@ -342,6 +346,7 @@ components:
         status: "Bad Request"
         errors:
           - internalMessage: "validation failed"
+            businessCode: VALIDATION_FAILED
             userMessage: "Invalid request parameters"
 
     ErrorDetail:
@@ -357,4 +362,5 @@ components:
           example: "Reference value ID is required"
       example:
         internalMessage: "validation failed for field 'referenceValueId': required"
+        businessCode: VALIDATION_FAILED
         userMessage: "Reference value ID is required"

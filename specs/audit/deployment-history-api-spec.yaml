@@ -48,6 +48,7 @@ paths:
                 errors:
                   - code: 400
                 internalMessage: "invalid installed app id"
+                businessCode: VALIDATION_FAILED
                 userMessage: "invalid installed app id"
         '500':
           description: Internal Server Error
@@ -61,6 +62,7 @@ paths:
                 errors:
                   - code: 500
                 internalMessage: "internal server error"
+                businessCode: UNKNOWN
                 userMessage: "internal server error"
         '403':
           description: Unauthorized User
@@ -74,6 +76,7 @@ paths:
                 errors:
                   - code: 403
                 internalMessage: "unauthorized"
+                businessCode: UNAUTHORIZED
                 userMessage: "unauthorized"
 components:
   schemas:
