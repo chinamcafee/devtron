@@ -496,7 +496,7 @@ func (impl RoleGroupServiceImpl) UpdateRoleGroup(request *bean2.RoleGroup, token
 			return nil, &util.ApiError{
 				Code:           "403",
 				HttpStatusCode: http.StatusForbidden,
-				UserMessage:    "unauthorized",
+				BusinessCode:   util.ErrCodeUnauthorized, UserMessage: "unauthorized",
 			}
 		}
 	}

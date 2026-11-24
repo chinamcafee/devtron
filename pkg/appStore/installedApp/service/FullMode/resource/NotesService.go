@@ -37,7 +37,7 @@ func (impl *InstalledAppResourceServiceImpl) FetchChartNotes(installedAppId int,
 	installedAppVerison, err := impl.installedAppRepository.GetInstalledAppVersionByInstalledAppIdAndEnvId(installedAppId, envId)
 	if err != nil {
 		if err == pg.ErrNoRows {
-			return "", &util.ApiError{HttpStatusCode: http.StatusBadRequest, Code: "400", UserMessage: "values are outdated. please fetch the latest version and try again", InternalMessage: err.Error()}
+			return "", &util.ApiError{HttpStatusCode: http.StatusBadRequest, Code: "400", BusinessCode: util.ErrCodeValuesOutdated, UserMessage: "values are outdated. please fetch the latest version and try again", InternalMessage: err.Error()}
 		}
 		impl.logger.Errorw("error fetching installed  app version in installed app service", "err", err)
 		return "", err

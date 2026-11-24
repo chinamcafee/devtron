@@ -869,7 +869,7 @@ func (impl *UserServiceImpl) UpdateUser(userInfo *userBean.UserInfo, token strin
 			return nil, &util.ApiError{
 				Code:           "403",
 				HttpStatusCode: http.StatusForbidden,
-				UserMessage:    "unauthorized",
+				BusinessCode:   util.ErrCodeUnauthorized, UserMessage: "unauthorized",
 			}
 		}
 	}
@@ -1316,7 +1316,7 @@ func (impl *UserServiceImpl) GetEmailFromToken(token string) (string, error) {
 		err := &util.ApiError{
 			Code:            constants.UserNoTokenProvided,
 			InternalMessage: "failed to verify token",
-			UserMessage:     "token verification failed while getting logged in user",
+			BusinessCode:    util.ErrCodeTokenVerificationFailed, UserMessage: "token verification failed while getting logged in user",
 		}
 		return "", err
 	}
@@ -1359,7 +1359,7 @@ func (impl *UserServiceImpl) GetEmailAndVersionFromToken(token string) (string, 
 		err := &util.ApiError{
 			Code:            constants.UserNoTokenProvided,
 			InternalMessage: "failed to verify token",
-			UserMessage:     "token verification failed while getting logged in user",
+			BusinessCode:    util.ErrCodeTokenVerificationFailed, UserMessage: "token verification failed while getting logged in user",
 		}
 		return "", "", err
 	}

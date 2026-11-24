@@ -686,8 +686,8 @@ func (impl *AppStoreDeploymentDBServiceImpl) validateGitOpsRequest(allowCustomRe
 	if !allowCustomRepository && (len(gitOpsRepoURL) != 0 && gitOpsRepoURL != apiGitOpsBean.GIT_REPO_DEFAULT) {
 		impl.logger.Errorw("invalid installRequest", "error", "custom repo url is not valid, as the global configuration is updated")
 		err = &util.ApiError{
-			HttpStatusCode:  http.StatusConflict,
-			UserMessage:     "Invalid request! Please configure GitOps with 'Allow changing git repository for application'.",
+			HttpStatusCode: http.StatusConflict,
+			BusinessCode:   util.ErrCodeGitOpsRepoChangeNotAllowed, UserMessage: "Invalid request! Please configure GitOps with 'Allow changing git repository for application'.",
 			InternalMessage: "Invalid request! Custom repository is not valid, as the global configuration is updated",
 		}
 		return err

@@ -888,7 +888,7 @@ func (impl *CdHandlerImpl) FetchAppDeploymentStatusForEnvironments(request resou
 		pipelineIds = append(pipelineIds, pipeline.Id)
 	}
 	if len(pipelineIds) == 0 {
-		err = &util.ApiError{Code: "404", HttpStatusCode: 200, UserMessage: "no matching pipeline found"}
+		err = &util.ApiError{Code: "404", HttpStatusCode: 200, BusinessCode: util.ErrCodePipelineNotFound, UserMessage: "no matching pipeline found"}
 		return nil, err
 	}
 	// authorization block starts here

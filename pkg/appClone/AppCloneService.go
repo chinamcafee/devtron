@@ -1021,8 +1021,8 @@ func (impl *AppCloneServiceImpl) createClonedCdPipeline(req *cloneCdPipelineRequ
 	if refCdPipeline.IsExternalArgoAppLinkRequest() {
 		impl.logger.Warnw("argo cd is not installed, skipping creation of linked cd pipeline", "cdPipelineId", refCdPipeline.Id)
 		apiErr := &util.ApiError{
-			HttpStatusCode:  http.StatusPreconditionFailed,
-			UserMessage:     "GitOps integration is not installed/configured. Please install/configure GitOps.",
+			HttpStatusCode: http.StatusPreconditionFailed,
+			BusinessCode:   util.ErrCodeGitOpsNotConfigured, UserMessage: "GitOps integration is not installed/configured. Please install/configure GitOps.",
 			InternalMessage: "GitOps integration is not installed/configured. Please install/configure GitOps.",
 		}
 		return nil, apiErr

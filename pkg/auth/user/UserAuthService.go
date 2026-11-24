@@ -471,7 +471,7 @@ func (impl UserAuthServiceImpl) AuthVerification(r *http.Request) (bool, string,
 			HttpStatusCode:  http.StatusUnauthorized,
 			Code:            constants.UserNoTokenProvided,
 			InternalMessage: "failed to verify token",
-			UserMessage:     "token verification failed while getting logged in user",
+			BusinessCode:    util.ErrCodeTokenVerificationFailed, UserMessage: "token verification failed while getting logged in user",
 		}
 		return false, "", err
 	}

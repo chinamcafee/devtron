@@ -35,6 +35,7 @@ func WriteJsonResp(w http.ResponseWriter, err error, respBody interface{}, statu
 	if err == nil {
 		response.Result = respBody
 	} else if apiErr, ok := err.(*util.ApiError); ok {
+		applyFallbackBusinessCode(apiErr)
 		response.Errors = []*util.ApiError{apiErr}
 		if apiErr.HttpStatusCode != 0 {
 			status = apiErr.HttpStatusCode
@@ -44,6 +45,8 @@ func WriteJsonResp(w http.ResponseWriter, err error, respBody interface{}, statu
 		for _, validationErr := range validationErrs {
 			//validationErr
 			valErr := &util.ApiError{
+				BusinessCode:    util.ErrCodeValidationFailed,
+				Params:          util.SanitizeErrorParams(map[string]interface{}{"field": validationErr.Field(), "tag": validationErr.Tag()}),
 				UserMessage:     fmt.Sprint(validationErr),
 				InternalMessage: fmt.Sprint(validationErr),
 			}
@@ -57,10 +60,13 @@ func WriteJsonResp(w http.ResponseWriter, err error, respBody interface{}, statu
 		if resourceType != "" && resourceId != "" {
 			// Create context-aware resource not found error
 			apiErr := util.NewResourceNotFoundError(resourceType, resourceId)
+			apiErr.BusinessCode = util.ErrCodeResourceNotFound
+			apiErr.Params = util.SanitizeErrorParams(map[string]interface{}{"resourceType": resourceType, "resourceId": resourceId})
 			response.Errors = []*util.ApiError{apiErr}
 		} else {
 			// Fallback to generic not found error (no more "pg: no rows in result set")
 			apiErr := util.NewGenericResourceNotFoundError()
+			apiErr.BusinessCode = util.ErrCodeResourceNotFound
 			response.Errors = []*util.ApiError{apiErr}
 		}
 	} else if util.IsResourceConflictError(err) {
@@ -71,16 +77,21 @@ func WriteJsonResp(w http.ResponseWriter, err error, respBody interface{}, statu
 		if resourceType != "" && resourceId != "" {
 			// Create context-aware resource duplicate error
 			apiErr := util.NewDuplicateResourceError(resourceType, resourceId)
+			apiErr.BusinessCode = util.ErrCodeResourceConflict
+			apiErr.Params = util.SanitizeErrorParams(map[string]interface{}{"resourceType": resourceType, "resourceId": resourceId})
 			response.Errors = []*util.ApiError{apiErr}
 		} else {
 			// Fallback to generic resource duplicate error
 			apiErr := util.NewGenericDuplicateResourceError()
+			apiErr.BusinessCode = util.ErrCodeResourceConflict
 			response.Errors = []*util.ApiError{apiErr}
 		}
 	} else if multiErr, ok := err.(*multierror.Error); ok {
 		var errorsResp []*util.ApiError
 		for _, e := range multiErr.Errors {
 			errorResp := &util.ApiError{
+				BusinessCode:    util.ErrCodeUnknown,
+				Params:          util.SanitizeErrorParams(map[string]interface{}{"detail": e.Error()}),
 				UserMessage:     e.Error(),
 				InternalMessage: e.Error(),
 			}
@@ -90,22 +101,29 @@ func WriteJsonResp(w http.ResponseWriter, err error, respBody interface{}, statu
 	} else if errStatus, ok := err.(*errors2.StatusError); ok {
 		apiErr := &util.ApiError{}
 		apiErr.Code = strconv.Itoa(int(errStatus.ErrStatus.Code))
+		apiErr.BusinessCode = k8sBusinessCode(err)
 		apiErr.InternalMessage = errStatus.Error()
 		apiErr.UserMessage = errStatus.Error()
 		response.Errors = []*util.ApiError{apiErr}
 	} else if unexpectedObjectError, ok := err.(*errors2.UnexpectedObjectError); ok {
 		apiErr := &util.ApiError{}
+		apiErr.BusinessCode = util.ErrCodeUnknown
+		apiErr.Params = util.SanitizeErrorParams(map[string]interface{}{"detail": unexpectedObjectError.Error()})
 		apiErr.InternalMessage = unexpectedObjectError.Error()
 		apiErr.UserMessage = unexpectedObjectError.Error()
 		response.Errors = []*util.ApiError{apiErr}
 	} else {
 		apiErr := &util.ApiError{}
 		apiErr.Code = "000" // 000=unknown
+		apiErr.BusinessCode = util.ErrCodeUnknown
 		apiErr.InternalMessage = errors.Details(err)
 		if respBody != nil {
 			apiErr.UserMessage = respBody
 		} else {
 			apiErr.UserMessage = err.Error()
+		}
+		if detail, ok := apiErr.UserMessage.(string); ok && detail != "" {
+			apiErr.Params = util.SanitizeErrorParams(map[string]interface{}{"detail": detail})
 		}
 		response.Errors = []*util.ApiError{apiErr}
 	}
@@ -147,4 +165,48 @@ type Response struct {
 	Status string           `json:"status,omitempty"`
 	Result interface{}      `json:"result,omitempty"`
 	Errors []*util.ApiError `json:"errors,omitempty"`
+}
+
+// RexynOps addition — 出口兜底业务码
+//
+// 目标是"凡是会展示给前端的错误，一定有 businessCode"：
+// 业务代码显式设置的码优先；没有设置的，在这里统一落到 UNKNOWN，
+// 并把英文原文放进 params.detail，供前端折叠展示或排障使用。
+func applyFallbackBusinessCode(apiErr *util.ApiError) {
+	if apiErr.BusinessCode != "" {
+		return
+	}
+
+	apiErr.BusinessCode = util.ErrCodeUnknown
+
+	detail, ok := apiErr.UserMessage.(string)
+	if !ok || detail == "" {
+		return
+	}
+
+	params := map[string]interface{}{"detail": detail}
+	for key, value := range apiErr.Params {
+		params[key] = value
+	}
+	apiErr.Params = util.SanitizeErrorParams(params)
+}
+
+// k8sBusinessCode 把 Kubernetes 状态错误映射到通用码，避免前端出现裸英文。
+func k8sBusinessCode(err error) string {
+	switch {
+	case errors2.IsForbidden(err):
+		return util.ErrCodeK8sForbidden
+	case errors2.IsNotFound(err):
+		return util.ErrCodeK8sNotFound
+	case errors2.IsConflict(err):
+		return util.ErrCodeK8sConflict
+	case errors2.IsInvalid(err):
+		return util.ErrCodeK8sInvalid
+	case errors2.IsTimeout(err), errors2.IsServerTimeout(err):
+		return util.ErrCodeUpstreamTimeout
+	case errors2.IsServiceUnavailable(err):
+		return util.ErrCodeUpstreamUnavailable
+	default:
+		return util.ErrCodeUnknown
+	}
 }

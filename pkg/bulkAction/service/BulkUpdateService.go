@@ -1727,7 +1727,7 @@ func (impl BulkUpdateServiceImpl) PerformBulkActionOnCdPipelines(dto *bean4.CdBu
 		}
 		return bulkDeleteResp, nil
 	default:
-		return nil, &util.ApiError{Code: "400", HttpStatusCode: 400, UserMessage: "this action is not supported"}
+		return nil, &util.ApiError{Code: "400", HttpStatusCode: 400, BusinessCode: util.ErrCodeActionNotSupported, UserMessage: "this action is not supported"}
 	}
 }
 

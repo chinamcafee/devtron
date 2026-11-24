@@ -115,7 +115,7 @@ func (impl GitRegistryConfigImpl) Create(request *bean2.GitRegistry) (*bean2.Git
 				HttpStatusCode:  http.StatusPreconditionFailed,
 				Code:            constants.GitProviderUpdateRequestIsInvalid,
 				InternalMessage: "git provider failed to update in db",
-				UserMessage:     "git provider failed to update in db",
+				BusinessCode:    util.ErrCodeGitProviderUpdateFailed, UserMessage: "git provider failed to update in db",
 			}
 		}
 		if len(provider.TlsKey) == 0 && len(provider.TlsCert) == 0 && len(provider.CaCert) == 0 {
@@ -123,7 +123,7 @@ func (impl GitRegistryConfigImpl) Create(request *bean2.GitRegistry) (*bean2.Git
 				HttpStatusCode:  http.StatusPreconditionFailed,
 				Code:            constants.GitProviderUpdateRequestIsInvalid,
 				InternalMessage: "git provider failed to update in db",
-				UserMessage:     "git provider failed to update in db",
+				BusinessCode:    util.ErrCodeGitProviderUpdateFailed, UserMessage: "git provider failed to update in db",
 			}
 		}
 	}
@@ -239,7 +239,7 @@ func (impl GitRegistryConfigImpl) Update(request *bean2.GitRegistry) (*bean2.Git
 				HttpStatusCode:  http.StatusPreconditionFailed,
 				Code:            constants.GitProviderUpdateRequestIsInvalid,
 				InternalMessage: "git provider failed to update in db",
-				UserMessage:     "git provider failed to update in db",
+				BusinessCode:    util.ErrCodeGitProviderUpdateFailed, UserMessage: "git provider failed to update in db",
 			}
 		}
 		if len(provider.TlsKey) == 0 && len(provider.TlsCert) == 0 && len(provider.CaCert) == 0 {
@@ -247,7 +247,7 @@ func (impl GitRegistryConfigImpl) Update(request *bean2.GitRegistry) (*bean2.Git
 				HttpStatusCode:  http.StatusPreconditionFailed,
 				Code:            constants.GitProviderUpdateRequestIsInvalid,
 				InternalMessage: "git provider failed to update in db",
-				UserMessage:     "git provider failed to update in db",
+				BusinessCode:    util.ErrCodeGitProviderUpdateFailed, UserMessage: "git provider failed to update in db",
 			}
 		}
 	}
@@ -259,7 +259,7 @@ func (impl GitRegistryConfigImpl) Update(request *bean2.GitRegistry) (*bean2.Git
 		err = &util.ApiError{
 			Code:            constants.GitProviderUpdateFailedInDb,
 			InternalMessage: "git provider failed to update in db",
-			UserMessage:     "git provider failed to update in db",
+			BusinessCode:    util.ErrCodeGitProviderUpdateFailed, UserMessage: "git provider failed to update in db",
 		}
 		return nil, err
 	}

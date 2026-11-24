@@ -1718,12 +1718,12 @@ func (impl *CdPipelineConfigServiceImpl) DeleteCdPipeline(pipeline *pipelineConf
 						//statusError, _ := err.(*errors2.StatusError)
 						if cascadeDelete && errors.IsNotFound(err) {
 							err = &util.ApiError{
-								UserMessage:     "Could not delete as application not found in argocd",
+								BusinessCode: util.ErrCodeAppNotFoundInArgoCD, UserMessage: "Could not delete as application not found in argocd",
 								InternalMessage: err.Error(),
 							}
 						} else {
 							err = &util.ApiError{
-								UserMessage:     "Could not delete application",
+								BusinessCode: util.ErrCodeAppDeleteFailed, UserMessage: "Could not delete application",
 								InternalMessage: err.Error(),
 							}
 						}
@@ -1866,7 +1866,7 @@ func (impl *CdPipelineConfigServiceImpl) DeleteACDAppCdPipelineWithNonCascade(pi
 			//statusError, _ := err.(*errors2.StatusError)
 			if errors.IsNotFound(err) {
 				err = &util.ApiError{
-					UserMessage:     "Could not delete application",
+					BusinessCode: util.ErrCodeAppDeleteFailed, UserMessage: "Could not delete application",
 					InternalMessage: err.Error(),
 				}
 				return err
@@ -2078,7 +2078,7 @@ func (impl *CdPipelineConfigServiceImpl) GetCdPipelinesByEnvironment(request res
 		pipelineIds = append(pipelineIds, pipeline.Id)
 	}
 	if len(pipelineIds) == 0 {
-		err = &util.ApiError{Code: "404", HttpStatusCode: 200, UserMessage: "no matching pipeline found"}
+		err = &util.ApiError{Code: "404", HttpStatusCode: 200, BusinessCode: util.ErrCodePipelineNotFound, UserMessage: "no matching pipeline found"}
 		return cdPipelines, err
 	}
 	//authorization block starts here
@@ -2275,7 +2275,7 @@ func (impl *CdPipelineConfigServiceImpl) PerformBulkActionOnCdPipelines(dto *bea
 		bulkDeleteResp := impl.BulkDeleteCdPipelines(impactedPipelines, ctx, dryRun, deleteAction, userId)
 		return bulkDeleteResp, nil
 	default:
-		return nil, &util.ApiError{Code: "400", HttpStatusCode: 400, UserMessage: "this action is not supported"}
+		return nil, &util.ApiError{Code: "400", HttpStatusCode: 400, BusinessCode: util.ErrCodeActionNotSupported, UserMessage: "this action is not supported"}
 	}
 }
 
@@ -2452,7 +2452,7 @@ func (impl *CdPipelineConfigServiceImpl) GetEnvironmentListForAutocompleteFilter
 		pipelineIds = append(pipelineIds, pipeline.Id)
 	}
 	if len(pipelineIds) == 0 {
-		err = &util.ApiError{Code: "404", HttpStatusCode: 200, UserMessage: "no matching pipeline found"}
+		err = &util.ApiError{Code: "404", HttpStatusCode: 200, BusinessCode: util.ErrCodePipelineNotFound, UserMessage: "no matching pipeline found"}
 		return nil, err
 	}
 	//authorization block starts here
@@ -3172,12 +3172,12 @@ func (impl *CdPipelineConfigServiceImpl) DeleteCdPipelinePartial(pipeline *pipel
 					//statusError, _ := err.(*errors2.StatusError)
 					if cascadeDelete && errors.IsNotFound(err) {
 						err = &util.ApiError{
-							UserMessage:     "Could not delete as application not found in argocd",
+							BusinessCode: util.ErrCodeAppNotFoundInArgoCD, UserMessage: "Could not delete as application not found in argocd",
 							InternalMessage: err.Error(),
 						}
 					} else {
 						err = &util.ApiError{
-							UserMessage:     "Could not delete application",
+							BusinessCode: util.ErrCodeAppDeleteFailed, UserMessage: "Could not delete application",
 							InternalMessage: err.Error(),
 						}
 					}

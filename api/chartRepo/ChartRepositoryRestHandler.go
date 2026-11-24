@@ -159,7 +159,7 @@ func (handler *ChartRepositoryRestHandlerImpl) CreateChartRepo(w http.ResponseWr
 	err = handler.validator.Struct(request)
 	if err != nil {
 		handler.Logger.Errorw("validation err, CreateChartRepo", "err", err, "payload", request)
-		err = &util.ApiError{Code: "400", HttpStatusCode: 400, UserMessage: "data validation error", InternalMessage: err.Error()}
+		err = &util.ApiError{Code: "400", HttpStatusCode: 400, BusinessCode: util.ErrCodeDataValidationFailed, UserMessage: "data validation error", InternalMessage: err.Error()}
 		common.WriteJsonResp(w, err, nil, http.StatusBadRequest)
 		return
 	}
@@ -203,7 +203,7 @@ func (handler *ChartRepositoryRestHandlerImpl) UpdateChartRepo(w http.ResponseWr
 	err = handler.validator.Struct(request)
 	if err != nil {
 		handler.Logger.Errorw("validation err, UpdateChartRepo", "err", err, "payload", request)
-		err = &util.ApiError{Code: "400", HttpStatusCode: 400, UserMessage: "data validation error", InternalMessage: err.Error()}
+		err = &util.ApiError{Code: "400", HttpStatusCode: 400, BusinessCode: util.ErrCodeDataValidationFailed, UserMessage: "data validation error", InternalMessage: err.Error()}
 		common.WriteJsonResp(w, err, nil, http.StatusBadRequest)
 		return
 	}
@@ -247,7 +247,7 @@ func (handler *ChartRepositoryRestHandlerImpl) ValidateChartRepo(w http.Response
 	err = handler.validator.Struct(request)
 	if err != nil {
 		handler.Logger.Errorw("validation err, ValidateChartRepo", "err", err, "payload", request)
-		err = &util.ApiError{Code: "400", HttpStatusCode: 400, UserMessage: "data validation error", InternalMessage: err.Error()}
+		err = &util.ApiError{Code: "400", HttpStatusCode: 400, BusinessCode: util.ErrCodeDataValidationFailed, UserMessage: "data validation error", InternalMessage: err.Error()}
 		common.WriteJsonResp(w, err, nil, http.StatusBadRequest)
 		return
 	}
@@ -304,7 +304,7 @@ func (handler *ChartRepositoryRestHandlerImpl) DeleteChartRepo(w http.ResponseWr
 	err = handler.validator.Struct(request)
 	if err != nil {
 		handler.Logger.Errorw("validation err, DeleteChartRepo", "err", err, "payload", request)
-		err = &util.ApiError{Code: "400", HttpStatusCode: 400, UserMessage: "data validation error", InternalMessage: err.Error()}
+		err = &util.ApiError{Code: "400", HttpStatusCode: 400, BusinessCode: util.ErrCodeDataValidationFailed, UserMessage: "data validation error", InternalMessage: err.Error()}
 		common.WriteJsonResp(w, err, nil, http.StatusBadRequest)
 		return
 	}

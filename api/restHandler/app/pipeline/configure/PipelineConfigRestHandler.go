@@ -666,7 +666,7 @@ func (handler *PipelineConfigRestHandlerImpl) FetchAppWorkflowStatusForTriggerVi
 	if err != nil {
 		handler.Logger.Errorw("service err, FetchAppWorkflowStatusForTriggerView", "err", err, "appId", appId)
 		if util.IsErrNoRows(err) {
-			err = &util.ApiError{Code: "404", HttpStatusCode: 200, UserMessage: "no workflow found"}
+			err = &util.ApiError{Code: "404", HttpStatusCode: 200, BusinessCode: util.ErrCodeWorkflowNotFound, UserMessage: "no workflow found"}
 			common.WriteJsonResp(w, err, nil, http.StatusOK)
 		} else {
 			common.WriteJsonResp(w, err, nil, http.StatusInternalServerError)
@@ -677,7 +677,7 @@ func (handler *PipelineConfigRestHandlerImpl) FetchAppWorkflowStatusForTriggerVi
 	if err1 != nil {
 		handler.Logger.Errorw("service err, FetchAppWorkflowStatusForTriggerView", "err", err1, "appId", appId)
 		if util.IsErrNoRows(err1) {
-			err1 = &util.ApiError{Code: "404", HttpStatusCode: 200, UserMessage: "no status found"}
+			err1 = &util.ApiError{Code: "404", HttpStatusCode: 200, BusinessCode: util.ErrCodeStatusNotFound, UserMessage: "no status found"}
 			common.WriteJsonResp(w, err1, nil, http.StatusOK)
 		} else {
 			common.WriteJsonResp(w, err1, nil, http.StatusInternalServerError)
@@ -768,7 +768,7 @@ func (handler *PipelineConfigRestHandlerImpl) FetchAppWorkflowStatusForTriggerVi
 	if err != nil {
 		handler.Logger.Errorw("service err", "err", err)
 		if util.IsErrNoRows(err) {
-			err = &util.ApiError{Code: "404", HttpStatusCode: 200, UserMessage: "no workflow found"}
+			err = &util.ApiError{Code: "404", HttpStatusCode: 200, BusinessCode: util.ErrCodeWorkflowNotFound, UserMessage: "no workflow found"}
 			common.WriteJsonResp(w, err, nil, http.StatusOK)
 		} else {
 			common.WriteJsonResp(w, err, nil, http.StatusInternalServerError)
@@ -782,7 +782,7 @@ func (handler *PipelineConfigRestHandlerImpl) FetchAppWorkflowStatusForTriggerVi
 	if err != nil {
 		handler.Logger.Errorw("service err, FetchAppWorkflowStatusForTriggerView", "err", err)
 		if util.IsErrNoRows(err) {
-			err = &util.ApiError{Code: "404", HttpStatusCode: 200, UserMessage: "no status found"}
+			err = &util.ApiError{Code: "404", HttpStatusCode: 200, BusinessCode: util.ErrCodeStatusNotFound, UserMessage: "no status found"}
 			common.WriteJsonResp(w, err, nil, http.StatusOK)
 		} else {
 			common.WriteJsonResp(w, err, nil, http.StatusInternalServerError)
@@ -939,7 +939,7 @@ func (handler *PipelineConfigRestHandlerImpl) FetchAppDeploymentStatusForEnviron
 	if err != nil {
 		handler.Logger.Errorw("service err, FetchAppWorkflowStatusForTriggerView", "err", err)
 		if util.IsErrNoRows(err) {
-			err = &util.ApiError{Code: "404", HttpStatusCode: 200, UserMessage: "no status found"}
+			err = &util.ApiError{Code: "404", HttpStatusCode: 200, BusinessCode: util.ErrCodeStatusNotFound, UserMessage: "no status found"}
 			common.WriteJsonResp(w, err, nil, http.StatusOK)
 		} else {
 			common.WriteJsonResp(w, err, nil, http.StatusInternalServerError)

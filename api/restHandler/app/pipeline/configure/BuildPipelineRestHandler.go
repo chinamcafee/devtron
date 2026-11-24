@@ -907,7 +907,7 @@ func (handler *PipelineConfigRestHandlerImpl) GetCiPipelineMin(w http.ResponseWr
 	if err != nil {
 		handler.Logger.Errorw("service err, GetCiPipelineMin", "err", err, "appId", appId)
 		if util.IsErrNoRows(err) {
-			err = &util.ApiError{Code: "404", HttpStatusCode: http.StatusNotFound, UserMessage: "no data found"}
+			err = &util.ApiError{Code: "404", HttpStatusCode: http.StatusNotFound, BusinessCode: util.ErrCodeDataNotFound, UserMessage: "no data found"}
 			common.WriteJsonResp(w, err, nil, http.StatusOK)
 			return
 		} else {
@@ -957,7 +957,7 @@ func (handler *PipelineConfigRestHandlerImpl) DownloadCiWorkflowArtifacts(w http
 	if err != nil {
 		handler.Logger.Errorw("service err, DownloadCiWorkflowArtifacts", "err", err, "pipelineId", pipelineId, "buildId", buildId)
 		if util.IsErrNoRows(err) {
-			err = &util.ApiError{Code: "404", HttpStatusCode: 200, UserMessage: "no workflow found"}
+			err = &util.ApiError{Code: "404", HttpStatusCode: 200, BusinessCode: util.ErrCodeWorkflowNotFound, UserMessage: "no workflow found"}
 			common.WriteJsonResp(w, err, nil, http.StatusOK)
 		} else {
 			common.WriteJsonResp(w, err, nil, http.StatusInternalServerError)
@@ -1789,7 +1789,7 @@ func (handler *PipelineConfigRestHandlerImpl) FetchWorkflowDetails(w http.Respon
 	if err != nil {
 		handler.Logger.Errorw("service err, FetchWorkflowDetails", "err", err, "appId", appId, "pipelineId", pipelineId, "buildId", buildId, "buildId", buildId)
 		if util.IsErrNoRows(err) {
-			err = &util.ApiError{Code: "404", HttpStatusCode: http.StatusNotFound, UserMessage: "no workflow found"}
+			err = &util.ApiError{Code: "404", HttpStatusCode: http.StatusNotFound, BusinessCode: util.ErrCodeWorkflowNotFound, UserMessage: "no workflow found"}
 			common.WriteJsonResp(w, err, nil, http.StatusOK)
 		} else {
 			common.WriteJsonResp(w, err, nil, http.StatusInternalServerError)

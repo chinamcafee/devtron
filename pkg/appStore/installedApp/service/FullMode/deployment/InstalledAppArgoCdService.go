@@ -67,12 +67,12 @@ func (impl *FullModeDeploymentServiceImpl) DeleteACDAppObject(ctx context.Contex
 			//statusError, _ := err.(*errors2.StatusError)
 			if !installAppVersionRequest.NonCascadeDelete && strings.Contains(err.Error(), "code = NotFound") {
 				err = &util.ApiError{
-					UserMessage:     "Could not delete as application not found in argocd",
+					BusinessCode: util.ErrCodeAppNotFoundInArgoCD, UserMessage: "Could not delete as application not found in argocd",
 					InternalMessage: err.Error(),
 				}
 			} else {
 				err = &util.ApiError{
-					UserMessage:     "Could not delete application",
+					BusinessCode: util.ErrCodeAppDeleteFailed, UserMessage: "Could not delete application",
 					InternalMessage: err.Error(),
 				}
 			}

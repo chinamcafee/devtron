@@ -227,7 +227,7 @@ func (impl *CiPipelineConfigServiceImpl) getCiTemplateVariablesByAppIds(appIds [
 	}
 	if errors.IsNotFound(err) {
 		impl.logger.Debugw("no ci pipeline exists", "appIds", appIds, "err", err)
-		err = &util.ApiError{Code: "404", HttpStatusCode: 200, UserMessage: "no ci pipeline exists"}
+		err = &util.ApiError{Code: "404", HttpStatusCode: 200, BusinessCode: util.ErrCodeCIPipelineNotFound, UserMessage: "no ci pipeline exists"}
 		return nil, err
 	}
 	gitMaterialsMap := make(map[int][]*repository3.GitMaterial)
@@ -238,7 +238,7 @@ func (impl *CiPipelineConfigServiceImpl) getCiTemplateVariablesByAppIds(appIds [
 	}
 	if err == pg.ErrNoRows {
 		impl.logger.Debugw(" no git materials exists", "appIds", appIds, "err", err)
-		err = &util.ApiError{Code: "404", HttpStatusCode: 200, UserMessage: "no git materials exists"}
+		err = &util.ApiError{Code: "404", HttpStatusCode: 200, BusinessCode: util.ErrCodeGitMaterialNotFound, UserMessage: "no git materials exists"}
 		return nil, err
 	}
 	for _, gitMaterial := range allGitMaterials {
@@ -462,7 +462,7 @@ func (impl *CiPipelineConfigServiceImpl) getCiTemplateVariables(appId int) (ciCo
 	}
 	if errors.IsNotFound(err) {
 		impl.logger.Debugw("no ci pipeline exists", "appId", appId, "err", err)
-		err = &util.ApiError{Code: "404", HttpStatusCode: 200, UserMessage: "no ci pipeline exists"}
+		err = &util.ApiError{Code: "404", HttpStatusCode: 200, BusinessCode: util.ErrCodeCIPipelineNotFound, UserMessage: "no ci pipeline exists"}
 		return nil, err
 	}
 	template := ciTemplateBean.CiTemplate
@@ -474,7 +474,7 @@ func (impl *CiPipelineConfigServiceImpl) getCiTemplateVariables(appId int) (ciCo
 	}
 	if err == pg.ErrNoRows {
 		impl.logger.Debugw(" no git materials exists", "appId", appId, "err", err)
-		err = &util.ApiError{Code: "404", HttpStatusCode: 200, UserMessage: "no git materials exists"}
+		err = &util.ApiError{Code: "404", HttpStatusCode: 200, BusinessCode: util.ErrCodeGitMaterialNotFound, UserMessage: "no git materials exists"}
 		return nil, err
 	}
 
@@ -527,7 +527,7 @@ func (impl *CiPipelineConfigServiceImpl) GetCiPipelineRespResolved(appId int) (*
 		return nil, err
 	}
 	if ciConf == nil || ciConf.Id == 0 {
-		err = &util.ApiError{Code: "404", HttpStatusCode: 200, UserMessage: "no data found"}
+		err = &util.ApiError{Code: "404", HttpStatusCode: 200, BusinessCode: util.ErrCodeDataNotFound, UserMessage: "no data found"}
 	}
 	return ciConf, err
 }
@@ -970,7 +970,7 @@ func (impl *CiPipelineConfigServiceImpl) GetExternalCi(appId int) (ciConfig []*b
 		externalCiPipelineIds = append(externalCiPipelineIds, externalCiPipeline.Id)
 	}
 	if len(externalCiPipelineIds) == 0 {
-		err = &util.ApiError{Code: "404", HttpStatusCode: 200, UserMessage: "no external ci pipeline found"}
+		err = &util.ApiError{Code: "404", HttpStatusCode: 200, BusinessCode: util.ErrCodeExternalCIPipelineNotFound, UserMessage: "no external ci pipeline found"}
 		return externalCiConfigs, err
 	}
 	appWorkflowMappings, err := impl.appWorkflowRepository.FindWFCDMappingByExternalCiIdByIdsIn(externalCiPipelineIds)
@@ -1820,7 +1820,7 @@ func (impl *CiPipelineConfigServiceImpl) GetCiPipelineByEnvironmentMin(request r
 		foundAppIds = append(foundAppIds, pipeline.AppId)
 	}
 	if len(foundAppIds) == 0 {
-		err = &util.ApiError{Code: "404", HttpStatusCode: 200, UserMessage: "no matching pipeline found"}
+		err = &util.ApiError{Code: "404", HttpStatusCode: 200, BusinessCode: util.ErrCodePipelineNotFound, UserMessage: "no matching pipeline found"}
 		return nil, err
 	}
 	ciPipelines, err := impl.ciPipelineRepository.FindByAppIds(foundAppIds)
@@ -1950,7 +1950,7 @@ func (impl *CiPipelineConfigServiceImpl) GetExternalCiByEnvironment(request reso
 		externalCiPipelineIds = append(externalCiPipelineIds, externalCiPipeline.Id)
 	}
 	if len(externalCiPipelineIds) == 0 {
-		err = &util.ApiError{Code: "404", HttpStatusCode: 200, UserMessage: "no external ci pipeline found"}
+		err = &util.ApiError{Code: "404", HttpStatusCode: 200, BusinessCode: util.ErrCodeExternalCIPipelineNotFound, UserMessage: "no external ci pipeline found"}
 		return externalCiConfigs, err
 	}
 	appWorkflowMappings, err := impl.appWorkflowRepository.FindWFCDMappingByExternalCiIdByIdsIn(externalCiPipelineIds)

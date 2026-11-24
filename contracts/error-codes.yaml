@@ -1,0 +1,336 @@
+# RexynOps 业务错误码登记表（唯一权威源）
+#
+# 规则见 docs；要点：
+#   1. code 只增不改不删，废弃用 status: deprecated + replacedBy；
+#   2. messages 必须同时提供 en 与 zh，模板里的 {{param}} 必须在 params 中声明；
+#   3. params 只允许标量（string/number/boolean），敏感字段（token/password/secret…）禁止登记；
+#   4. httpStatus 是该码默认的 HTTP 状态，代码里可覆盖；
+#   5. sources 用于 CI 交叉校验（可为空）。
+#
+# L1（出口分档码）由 WriteJsonResp 统一分配，业务代码不需要显式设置；
+# L2（高频业务码）在抛错处显式设置，按出现频率逐步补全。
+
+version: 1
+
+defaults:
+  owner: platform
+  httpStatus: 500
+
+codes:
+  # ---------------- L1：出口分档 ----------------
+  - code: RESOURCE_NOT_FOUND
+    httpStatus: 404
+    owner: platform
+    since: 1.1.0
+    summary: 资源不存在（数据库无记录）
+    params:
+      - name: resourceType
+        type: string
+        required: false
+        example: application
+      - name: resourceId
+        type: string
+        required: false
+        example: demo-app
+    messages:
+      en: "The requested resource was not found."
+      zh: "请求的资源不存在。"
+
+  - code: RESOURCE_CONFLICT
+    httpStatus: 409
+    owner: platform
+    since: 1.1.0
+    summary: 资源已存在（唯一键冲突）
+    params:
+      - name: resourceType
+        type: string
+        required: false
+        example: application
+      - name: resourceId
+        type: string
+        required: false
+        example: demo-app
+    messages:
+      en: "The resource already exists."
+      zh: "资源已存在，请检查名称后重试。"
+
+  - code: VALIDATION_FAILED
+    httpStatus: 400
+    owner: platform
+    since: 1.1.0
+    summary: 请求字段校验失败
+    params:
+      - name: field
+        type: string
+        required: false
+        example: AppId
+      - name: tag
+        type: string
+        required: false
+        example: required
+    messages:
+      en: "Invalid input for field {{field}}."
+      zh: "字段 {{field}} 的输入不合法。"
+
+  - code: K8S_FORBIDDEN
+    httpStatus: 403
+    owner: platform
+    since: 1.1.0
+    summary: Kubernetes 权限不足
+    messages:
+      en: "Kubernetes denied the request."
+      zh: "Kubernetes 拒绝了该请求（权限不足）。"
+
+  - code: K8S_NOT_FOUND
+    httpStatus: 404
+    owner: platform
+    since: 1.1.0
+    summary: Kubernetes 资源不存在
+    messages:
+      en: "The resource was not found in Kubernetes."
+      zh: "Kubernetes 中未找到目标资源。"
+
+  - code: K8S_CONFLICT
+    httpStatus: 409
+    owner: platform
+    since: 1.1.0
+    summary: Kubernetes 资源冲突
+    messages:
+      en: "Kubernetes reported a resource conflict."
+      zh: "Kubernetes 资源冲突，请刷新后重试。"
+
+  - code: K8S_INVALID
+    httpStatus: 400
+    owner: platform
+    since: 1.1.0
+    summary: Kubernetes 判定配置不合法
+    messages:
+      en: "Kubernetes rejected the configuration."
+      zh: "Kubernetes 拒绝了该配置（配置不合法）。"
+
+  - code: UPSTREAM_TIMEOUT
+    httpStatus: 504
+    owner: platform
+    since: 1.1.0
+    summary: 上游服务超时
+    messages:
+      en: "The upstream service timed out. Please try again."
+      zh: "上游服务响应超时，请稍后重试。"
+
+  - code: UPSTREAM_UNAVAILABLE
+    httpStatus: 503
+    owner: platform
+    since: 1.1.0
+    summary: 上游服务不可用
+    messages:
+      en: "The upstream service is unavailable. Please try again later."
+      zh: "上游服务暂不可用，请稍后重试。"
+
+  - code: UNKNOWN
+    httpStatus: 500
+    owner: platform
+    since: 1.1.0
+    summary: 未归类的错误（兜底）
+    params:
+      - name: detail
+        type: string
+        required: false
+        example: "pg: no rows in result set"
+    messages:
+      en: "Something went wrong. Please try again."
+      zh: "操作失败，请稍后重试。"
+
+  # ---------------- L2：高频业务码 ----------------
+  - code: APP_NOT_FOUND
+    httpStatus: 404
+    owner: app-lifecycle
+    since: 1.1.0
+    summary: 应用不存在
+    params:
+      - name: appName
+        type: string
+        required: false
+        example: demo-app
+    messages:
+      en: "Application not found."
+      zh: "应用不存在。"
+
+  - code: APP_DELETE_FAILED
+    httpStatus: 400
+    owner: app-lifecycle
+    since: 1.1.0
+    summary: 应用删除失败
+    messages:
+      en: "Could not delete the application."
+      zh: "无法删除该应用。"
+
+  - code: APP_NOT_FOUND_IN_ARGOCD
+    httpStatus: 400
+    owner: app-lifecycle
+    since: 1.1.0
+    summary: Argo CD 中未找到应用
+    messages:
+      en: "Could not delete: the application was not found in Argo CD."
+      zh: "无法删除：Argo CD 中未找到该应用。"
+
+  - code: WORKFLOW_NOT_FOUND
+    httpStatus: 404
+    owner: app-lifecycle
+    since: 1.1.0
+    summary: 工作流不存在
+    messages:
+      en: "Workflow not found."
+      zh: "未找到工作流。"
+
+  - code: PIPELINE_NOT_FOUND
+    httpStatus: 404
+    owner: app-lifecycle
+    since: 1.1.0
+    summary: 未找到匹配的流水线
+    messages:
+      en: "No matching pipeline found."
+      zh: "未找到匹配的流水线。"
+
+  - code: CD_PIPELINE_NOT_FOUND
+    httpStatus: 404
+    owner: app-lifecycle
+    since: 1.1.0
+    summary: CD 流水线不存在
+    messages:
+      en: "No CD pipeline found."
+      zh: "未找到 CD 流水线。"
+
+  - code: CI_PIPELINE_NOT_FOUND
+    httpStatus: 404
+    owner: app-lifecycle
+    since: 1.1.0
+    summary: CI 流水线不存在
+    messages:
+      en: "CI pipeline does not exist."
+      zh: "CI 流水线不存在。"
+
+  - code: EXTERNAL_CI_PIPELINE_NOT_FOUND
+    httpStatus: 404
+    owner: app-lifecycle
+    since: 1.1.0
+    summary: 外部 CI 流水线不存在
+    messages:
+      en: "No external CI pipeline found."
+      zh: "未找到外部 CI 流水线。"
+
+  - code: GIT_MATERIAL_NOT_FOUND
+    httpStatus: 404
+    owner: git-integration
+    since: 1.1.0
+    summary: Git 物料不存在
+    messages:
+      en: "No Git material found."
+      zh: "未找到 Git 物料。"
+
+  - code: STATUS_NOT_FOUND
+    httpStatus: 404
+    owner: app-lifecycle
+    since: 1.1.0
+    summary: 状态信息不存在
+    messages:
+      en: "Status not found."
+      zh: "未找到状态信息。"
+
+  - code: DATA_NOT_FOUND
+    httpStatus: 404
+    owner: platform
+    since: 1.1.0
+    summary: 未找到数据
+    messages:
+      en: "No data found."
+      zh: "未找到数据。"
+
+  - code: DATA_VALIDATION_FAILED
+    httpStatus: 400
+    owner: platform
+    since: 1.1.0
+    summary: 数据校验失败
+    messages:
+      en: "Data validation failed."
+      zh: "数据校验失败。"
+
+  - code: GIT_PROVIDER_UPDATE_FAILED
+    httpStatus: 500
+    owner: git-integration
+    since: 1.1.0
+    summary: Git 提供商更新失败
+    messages:
+      en: "Failed to update the Git provider."
+      zh: "Git 提供商更新失败。"
+
+  - code: GITOPS_CONFIG_UPDATE_FAILED
+    httpStatus: 500
+    owner: git-integration
+    since: 1.1.0
+    summary: GitOps 配置更新失败
+    messages:
+      en: "Failed to update the GitOps configuration."
+      zh: "GitOps 配置更新失败。"
+
+  - code: GITOPS_CONFIG_NOT_EXIST
+    httpStatus: 404
+    owner: git-integration
+    since: 1.1.0
+    summary: GitOps 配置不存在
+    messages:
+      en: "GitOps configuration does not exist."
+      zh: "GitOps 配置不存在。"
+
+  - code: GITOPS_NOT_CONFIGURED
+    httpStatus: 400
+    owner: git-integration
+    since: 1.1.0
+    summary: 未安装或未配置 GitOps
+    messages:
+      en: "GitOps is not installed or configured. Please configure GitOps first."
+      zh: "未安装或未配置 GitOps 集成，请先完成配置。"
+
+  - code: GITOPS_REPO_CHANGE_NOT_ALLOWED
+    httpStatus: 400
+    owner: git-integration
+    since: 1.1.0
+    summary: 未允许变更应用的 Git 仓库
+    messages:
+      en: "Invalid request. Enable 'Allow changing git repository for application' in GitOps configuration."
+      zh: "请求无效：请在 GitOps 配置中开启“允许更改应用的 Git 仓库”。"
+
+  - code: TOKEN_VERIFICATION_FAILED
+    httpStatus: 401
+    owner: auth
+    since: 1.1.0
+    summary: 登录凭证校验失败
+    messages:
+      en: "Token verification failed. Please log in again."
+      zh: "登录凭证校验失败，请重新登录。"
+
+  - code: UNAUTHORIZED
+    httpStatus: 401
+    owner: auth
+    since: 1.1.0
+    summary: 未授权
+    messages:
+      en: "Unauthorized. Please log in again."
+      zh: "未授权，请重新登录。"
+
+  - code: ACTION_NOT_SUPPORTED
+    httpStatus: 400
+    owner: platform
+    since: 1.1.0
+    summary: 不支持的操作
+    messages:
+      en: "This action is not supported."
+      zh: "不支持此操作。"
+
+  - code: VALUES_OUTDATED
+    httpStatus: 409
+    owner: deployment
+    since: 1.1.0
+    summary: 配置值已过期
+    messages:
+      en: "Values are outdated. Fetch the latest version and try again."
+      zh: "配置值已过期，请获取最新版本后重试。"

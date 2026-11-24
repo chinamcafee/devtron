@@ -90,7 +90,7 @@ func (impl *AppStoreDeploymentCommonServiceImpl) GetDeploymentHistoryFromDB(ctx 
 	installedAppVersions, err := impl.installedAppDBService.GetInstalledAppVersionByInstalledAppIdMeta(installedApp.InstalledAppId)
 	if err != nil {
 		if err == pg.ErrNoRows {
-			return nil, &util.ApiError{HttpStatusCode: http.StatusBadRequest, Code: "400", UserMessage: "values are outdated. please fetch the latest version and try again", InternalMessage: err.Error()}
+			return nil, &util.ApiError{HttpStatusCode: http.StatusBadRequest, Code: "400", BusinessCode: util.ErrCodeValuesOutdated, UserMessage: "values are outdated. please fetch the latest version and try again", InternalMessage: err.Error()}
 		}
 		impl.logger.Errorw("error while fetching installed version", "error", err)
 		return result, err

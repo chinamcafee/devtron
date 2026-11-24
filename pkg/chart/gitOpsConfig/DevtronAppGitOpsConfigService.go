@@ -83,16 +83,16 @@ func (impl *DevtronAppGitOpConfigServiceImpl) SaveAppLevelGitOpsConfiguration(ap
 	}
 	if !gitOpsConfigurationStatus.IsGitOpsConfiguredAndArgoCdInstalled() {
 		apiErr := &util.ApiError{
-			HttpStatusCode:  http.StatusPreconditionFailed,
-			UserMessage:     "GitOps integration is not installed/configured. Please install/configure GitOps.",
+			HttpStatusCode: http.StatusPreconditionFailed,
+			BusinessCode:   util.ErrCodeGitOpsNotConfigured, UserMessage: "GitOps integration is not installed/configured. Please install/configure GitOps.",
 			InternalMessage: "GitOps integration is not installed/configured. Please install/configure GitOps.",
 		}
 		return apiErr
 	}
 	if !gitOpsConfigurationStatus.AllowCustomRepository {
 		apiErr := &util.ApiError{
-			HttpStatusCode:  http.StatusConflict,
-			UserMessage:     "Invalid request! Please configure GitOps with 'Allow changing git repository for application'.",
+			HttpStatusCode: http.StatusConflict,
+			BusinessCode:   util.ErrCodeGitOpsRepoChangeNotAllowed, UserMessage: "Invalid request! Please configure GitOps with 'Allow changing git repository for application'.",
 			InternalMessage: "Invalid request! Custom repository is not valid, as the global configuration is updated",
 		}
 		return apiErr
@@ -164,15 +164,15 @@ func (impl *DevtronAppGitOpConfigServiceImpl) GetAppLevelGitOpsConfiguration(app
 		return nil, err
 	} else if !gitOpsConfigurationStatus.IsGitOpsConfiguredAndArgoCdInstalled() {
 		apiErr := &util.ApiError{
-			HttpStatusCode:  http.StatusPreconditionFailed,
-			UserMessage:     "GitOps integration is not installed/configured. Please install/configure GitOps.",
+			HttpStatusCode: http.StatusPreconditionFailed,
+			BusinessCode:   util.ErrCodeGitOpsNotConfigured, UserMessage: "GitOps integration is not installed/configured. Please install/configure GitOps.",
 			InternalMessage: "GitOps integration is not installed/configured. Please install/configure GitOps.",
 		}
 		return nil, apiErr
 	} else if !gitOpsConfigurationStatus.AllowCustomRepository {
 		apiErr := &util.ApiError{
-			HttpStatusCode:  http.StatusConflict,
-			UserMessage:     "Invalid request! Please configure GitOps with 'Allow changing git repository for application'.",
+			HttpStatusCode: http.StatusConflict,
+			BusinessCode:   util.ErrCodeGitOpsRepoChangeNotAllowed, UserMessage: "Invalid request! Please configure GitOps with 'Allow changing git repository for application'.",
 			InternalMessage: "Invalid request! Custom repository is not valid, as the global configuration is updated",
 		}
 		return nil, apiErr

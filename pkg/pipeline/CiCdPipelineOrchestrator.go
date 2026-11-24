@@ -2142,7 +2142,7 @@ func (impl CiCdPipelineOrchestratorImpl) GetCdPipelinesForApp(appId int) (cdPipe
 		Pipelines: pipelines,
 	}
 	if len(pipelines) == 0 {
-		err = &util.ApiError{Code: "404", HttpStatusCode: 200, UserMessage: "no cd pipeline found"}
+		err = &util.ApiError{Code: "404", HttpStatusCode: 200, BusinessCode: util.ErrCodeCDPipelineNotFound, UserMessage: "no cd pipeline found"}
 	} else {
 		err = nil
 	}
@@ -2163,7 +2163,7 @@ func (impl CiCdPipelineOrchestratorImpl) GetCdPipelinesForEnv(envId int, request
 	}
 
 	if len(appIds) == 0 {
-		err = &util.ApiError{Code: "404", HttpStatusCode: http.StatusNotFound, UserMessage: "no cd pipeline found"}
+		err = &util.ApiError{Code: "404", HttpStatusCode: http.StatusNotFound, BusinessCode: util.ErrCodeCDPipelineNotFound, UserMessage: "no cd pipeline found"}
 		return cdPipelines, err
 	}
 
@@ -2266,7 +2266,7 @@ func (impl CiCdPipelineOrchestratorImpl) GetCdPipelinesForEnv(envId int, request
 		Pipelines: pipelines,
 	}
 	if len(pipelines) == 0 {
-		err = &util.ApiError{Code: "404", HttpStatusCode: 200, UserMessage: "no cd pipeline found"}
+		err = &util.ApiError{Code: "404", HttpStatusCode: 200, BusinessCode: util.ErrCodeCDPipelineNotFound, UserMessage: "no cd pipeline found"}
 	} else {
 		err = nil
 	}

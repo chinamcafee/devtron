@@ -352,7 +352,7 @@ func (impl ImageScanRestHandlerImpl) FetchMinScanResultByAppIdAndEnvId(w http.Re
 	if err != nil {
 		impl.logger.Errorw("service err, FetchMinScanResultByAppIdAndEnvId", "err", err, "payload", request)
 		if util.IsErrNoRows(err) {
-			err = &util.ApiError{InternalMessage: err.Error(), UserMessage: "no data found"}
+			err = &util.ApiError{InternalMessage: err.Error(), BusinessCode: util.ErrCodeDataNotFound, UserMessage: "no data found"}
 			common.WriteJsonResp(w, err, nil, http.StatusOK)
 		} else {
 			common.WriteJsonResp(w, err, nil, http.StatusInternalServerError)

@@ -323,7 +323,7 @@ func (impl *InstalledAppDBServiceImpl) GetInstalledAppVersion(id int, userId int
 	model, err := impl.InstalledAppRepository.GetInstalledAppVersion(id)
 	if err != nil {
 		if util.IsErrNoRows(err) {
-			return nil, &util.ApiError{HttpStatusCode: http.StatusBadRequest, Code: "400", UserMessage: "values are outdated. please fetch the latest version and try again", InternalMessage: err.Error()}
+			return nil, &util.ApiError{HttpStatusCode: http.StatusBadRequest, Code: "400", BusinessCode: util.ErrCodeValuesOutdated, UserMessage: "values are outdated. please fetch the latest version and try again", InternalMessage: err.Error()}
 		}
 		impl.Logger.Errorw("error while fetching from db", "error", err)
 		return nil, err
@@ -367,7 +367,7 @@ func (impl *InstalledAppDBServiceImpl) GetInstalledAppVersionByIdIncludeDeleted(
 	model, err := impl.InstalledAppRepository.GetInstalledAppVersionIncludingDeleted(id)
 	if err != nil {
 		if util.IsErrNoRows(err) {
-			return nil, &util.ApiError{HttpStatusCode: http.StatusBadRequest, Code: "400", UserMessage: "values are outdated. please fetch the latest version and try again", InternalMessage: err.Error()}
+			return nil, &util.ApiError{HttpStatusCode: http.StatusBadRequest, Code: "400", BusinessCode: util.ErrCodeValuesOutdated, UserMessage: "values are outdated. please fetch the latest version and try again", InternalMessage: err.Error()}
 		}
 		impl.Logger.Errorw("error while fetching from db", "error", err)
 		return nil, err

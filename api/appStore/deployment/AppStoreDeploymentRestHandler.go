@@ -282,7 +282,7 @@ func (handler AppStoreDeploymentRestHandlerImpl) DeleteInstalledApp(w http.Respo
 	if err != nil {
 		handler.Logger.Error(err)
 		if err == pg.ErrNoRows {
-			err = &util.ApiError{Code: "404", HttpStatusCode: 404, UserMessage: "App not found in database", InternalMessage: err.Error()}
+			err = &util.ApiError{Code: "404", HttpStatusCode: 404, BusinessCode: util.ErrCodeAppNotFound, UserMessage: "App not found in database", InternalMessage: err.Error()}
 			common.WriteJsonResp(w, err, nil, http.StatusInternalServerError)
 			return
 		}

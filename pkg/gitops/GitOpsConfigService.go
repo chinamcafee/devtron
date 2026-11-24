@@ -191,7 +191,7 @@ func (impl *GitOpsConfigServiceImpl) ValidateAndUpdateGitOpsConfig(config *apiBe
 			impl.logger.Errorw("No matching entry found for update.", "id", config.Id)
 			err = &util.ApiError{
 				InternalMessage: "gitops config update failed, does not exist",
-				UserMessage:     "gitops config update failed, does not exist",
+				BusinessCode:    util.ErrCodeGitOpsConfigNotExist, UserMessage: "gitops config update failed, does not exist",
 			}
 			return apiBean.DetailedErrorGitOpsConfigResponse{}, err
 		}
@@ -456,14 +456,14 @@ func (impl *GitOpsConfigServiceImpl) createGitOpsConfig(ctx context.Context, req
 			return nil, &util.ApiError{
 				HttpStatusCode:  http.StatusPreconditionFailed,
 				InternalMessage: "failed to update gitOps config in db",
-				UserMessage:     "failed to update gitOps config in db",
+				BusinessCode:    util.ErrCodeGitOpsConfigUpdateFailed, UserMessage: "failed to update gitOps config in db",
 			}
 		}
 		if len(model.CaCert) == 0 && len(model.TlsKey) == 0 && len(model.TlsCert) == 0 {
 			return nil, &util.ApiError{
 				HttpStatusCode:  http.StatusPreconditionFailed,
 				InternalMessage: "failed to update gitOps config in db",
-				UserMessage:     "failed to update gitOps config in db",
+				BusinessCode:    util.ErrCodeGitOpsConfigUpdateFailed, UserMessage: "failed to update gitOps config in db",
 			}
 		}
 
@@ -666,7 +666,7 @@ func (impl *GitOpsConfigServiceImpl) updateGitOpsConfig(request *apiBean.GitOpsC
 		impl.logger.Errorw("No matching entry found for update.", "id", request.Id)
 		err = &util.ApiError{
 			InternalMessage: "gitops config update failed, does not exist",
-			UserMessage:     "gitops config update failed, does not exist",
+			BusinessCode:    util.ErrCodeGitOpsConfigNotExist, UserMessage: "gitops config update failed, does not exist",
 		}
 		return err
 	}
@@ -732,14 +732,14 @@ func (impl *GitOpsConfigServiceImpl) updateGitOpsConfig(request *apiBean.GitOpsC
 			return &util.ApiError{
 				HttpStatusCode:  http.StatusPreconditionFailed,
 				InternalMessage: "failed to update gitOps config in db",
-				UserMessage:     "failed to update gitOps config in db",
+				BusinessCode:    util.ErrCodeGitOpsConfigUpdateFailed, UserMessage: "failed to update gitOps config in db",
 			}
 		}
 		if len(model.CaCert) == 0 && len(model.TlsKey) == 0 && len(model.TlsCert) == 0 {
 			return &util.ApiError{
 				HttpStatusCode:  http.StatusPreconditionFailed,
 				InternalMessage: "failed to update gitOps config in db",
-				UserMessage:     "failed to update gitOps config in db",
+				BusinessCode:    util.ErrCodeGitOpsConfigUpdateFailed, UserMessage: "failed to update gitOps config in db",
 			}
 		}
 	} else {
@@ -914,7 +914,7 @@ func (impl *GitOpsConfigServiceImpl) GitOpsValidateDryRun(isArgoModuleInstalled 
 			impl.logger.Errorw("No matching entry found for update.", "id", config.Id)
 			err = &util.ApiError{
 				InternalMessage: "gitops config update failed, does not exist",
-				UserMessage:     "gitops config update failed, does not exist",
+				BusinessCode:    util.ErrCodeGitOpsConfigNotExist, UserMessage: "gitops config update failed, does not exist",
 			}
 			return apiBean.DetailedErrorGitOpsConfigResponse{}
 		}

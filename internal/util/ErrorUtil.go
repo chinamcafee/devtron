@@ -31,11 +31,13 @@ import (
 )
 
 type ApiError struct {
-	HttpStatusCode    int         `json:"-"`
-	Code              string      `json:"code,omitempty"`
-	InternalMessage   string      `json:"internalMessage,omitempty"`
-	UserMessage       interface{} `json:"userMessage,omitempty"`
-	UserDetailMessage string      `json:"userDetailMessage,omitempty"`
+	HttpStatusCode    int                    `json:"-"`
+	Code              string                 `json:"code,omitempty"`
+	BusinessCode      string                 `json:"businessCode,omitempty"`
+	Params            map[string]interface{} `json:"params,omitempty"`
+	InternalMessage   string                 `json:"internalMessage,omitempty"`
+	UserMessage       interface{}            `json:"userMessage,omitempty"`
+	UserDetailMessage string                 `json:"userDetailMessage,omitempty"`
 }
 
 func NewApiError(code int, userMessage, internalMessage string) *ApiError {
@@ -71,6 +73,45 @@ func (e *ApiError) WithUserMessage(userMessage interface{}) *ApiError {
 func (e *ApiError) WithUserDetailMessage(UserDetailMessage string) *ApiError {
 	e.UserDetailMessage = UserDetailMessage
 	return e
+}
+
+// WithBusinessCode 设置稳定的业务错误码（见 contracts/error-codes.yaml）。
+// Code 字段保持原样（HTTP 状态字符串），业务码只新增、不复用旧字段。
+func (e *ApiError) WithBusinessCode(businessCode string) *ApiError {
+	e.BusinessCode = businessCode
+	return e
+}
+
+// WithParam 追加一个用于前端文案插值的参数（只允许标量，敏感字段会被丢弃）。
+func (e *ApiError) WithParam(key string, value interface{}) *ApiError {
+	if e.Params == nil {
+		e.Params = make(map[string]interface{})
+	}
+	if safe, ok := sanitizeParamValue(value); ok && isSafeParamKey(key) {
+		e.Params[key] = safe
+	}
+	return e
+}
+
+// WithParams 批量追加参数，规则同 WithParam。
+func (e *ApiError) WithParams(params map[string]interface{}) *ApiError {
+	for key, value := range params {
+		e.WithParam(key, value)
+	}
+	return e
+}
+
+// NewBusinessApiError 新建带业务码的错误；老的 NewApiError 行为保持不变。
+func NewBusinessApiError(httpStatusCode int, businessCode string, params map[string]interface{},
+	userMessage, internalMessage string) *ApiError {
+	return &ApiError{
+		HttpStatusCode:  httpStatusCode,
+		Code:            strconv.Itoa(httpStatusCode),
+		BusinessCode:    businessCode,
+		Params:          sanitizeParams(params),
+		InternalMessage: internalMessage,
+		UserMessage:     userMessage,
+	}
 }
 
 func (e *ApiError) Error() string {
