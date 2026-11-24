@@ -45,6 +45,11 @@ test-integration:
 	docker exec dind-test sh -c "mkdir test && cp -r wirenil/* test/ && ./test/tests/integrationTesting/exportEnvsExecuteWireNilChecker.sh"
 run: build
 	./devtron
+hooks:
+	git config core.hooksPath scripts/hooks
+	chmod +x scripts/hooks/pre-push
+	@echo "Git hooks installed: core.hooksPath=scripts/hooks"
+
 .PHONY: build
 docker-build-image:  build
 	 docker build -t devtron:$(TAG) .

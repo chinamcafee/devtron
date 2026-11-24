@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+#
+# RexynOps addition — pre-push 规范校验（不依赖 GitHub / 任何托管平台）
+#
+# 规则：
+#   1. 改了 api/restHandler/** 或 api/router/** → 必须同步改 specs/**；
+#   2. 改了 internal/util/errorcodes.go → 必须同步改 contracts/error-codes.yaml；
+#   3. 其余情况直接放行。
+#
+# 安装：
+#   make hooks
+#   （等价于 git config core.hooksPath scripts/hooks）
+#
+# 紧急跳过：
+#   SKIP_SPEC_CHECK=1 git push
+#
+# 调试：
+#   SPEC_CHECK_BASE=<sha> SPEC_CHECK_HEAD=<sha> scripts/hooks/pre-push
+#
+
+set -uo pipefail
+
+if [ "${SKIP_SPEC_CHECK:-0}" = "1" ]; then
+    echo "[spec-check] 已跳过（SKIP_SPEC_CHECK=1），请确认这是有意为之" >&2
+    exit 0
+fi
+
+ROOT_DIR=$(git rev-parse --show-toplevel 2>/dev/null) || {
+    echo "[spec-check] 不在 git 仓库内，跳过" >&2
+    exit 0
+}
+cd "$ROOT_DIR" || exit 0
+
+ZERO_SHA="0000000000000000000000000000000000000000"
+CHANGED_FILES=""
+
+append_changed() {
+    local base="$1"
+    local head="$2"
+    [ -z "$base" ] && return 0
+    [ -z "$head" ] && return 0
+    git diff --name-only "$base" "$head" 2>/dev/null || true
+}
+
+if [ -n "${SPEC_CHECK_BASE:-}" ] && [ -n "${SPEC_CHECK_HEAD:-}" ]; then
+    CHANGED_FILES=$(append_changed "$SPEC_CHECK_BASE" "$SPEC_CHECK_HEAD")
+else
+    UPSTREAM_REF=$(git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
+    if [ -z "$UPSTREAM_REF" ]; then
+        UPSTREAM_REF="origin/rexyn-dev"
+    fi
+
+    while read -r local_ref local_sha remote_ref remote_sha; do
+        [ -z "${local_sha:-}" ] && continue
+        [ "$local_sha" = "$ZERO_SHA" ] && continue
+
+        base="$remote_sha"
+        if [ -z "$base" ] || [ "$base" = "$ZERO_SHA" ]; then
+            base=$(git merge-base "$local_sha" "$UPSTREAM_REF" 2>/dev/null || true)
+        fi
+        if [ -z "$base" ]; then
+            base=$(git rev-list --max-parents=0 "$local_sha" 2>/dev/null | tail -1)
+        fi
+
+        CHANGED_FILES="$CHANGED_FILES
+$(append_changed "$base" "$local_sha")"
+    done
+fi
+
+CHANGED_FILES=$(printf '%s\n' "$CHANGED_FILES" | sed '/^[[:space:]]*$/d' | sort -u)
+
+if [ -z "$CHANGED_FILES" ]; then
+    echo "[spec-check] 没有检测到变更，放行"
+    exit 0
+fi
+
+HANDLER_CHANGED=$(printf '%s\n' "$CHANGED_FILES" | grep -E '^(api/restHandler/|api/router/)' || true)
+SPECS_CHANGED=$(printf '%s\n' "$CHANGED_FILES" | grep -E '^specs/' || true)
+ERRORCODE_GO_CHANGED=$(printf '%s\n' "$CHANGED_FILES" | grep -E '^internal/util/errorcodes\.go$' || true)
+ERRORCODE_YAML_CHANGED=$(printf '%s\n' "$CHANGED_FILES" | grep -E '^contracts/error-codes\.yaml$' || true)
+
+STATUS=0
+
+if [ -n "$HANDLER_CHANGED" ] && [ -z "$SPECS_CHANGED" ]; then
+    echo "" >&2
+    echo "✗ [spec-check] 检测到 handler / router 变更，但 specs/ 没有同步更新：" >&2
+    printf '%s\n' "$HANDLER_CHANGED" | sed 's/^/    - /' >&2
+    echo "" >&2
+    echo "  请更新对应的 specs/**/*.yaml（至少补上错误示例里的 businessCode）。" >&2
+    echo "  纯重构 / 注释类改动可显式跳过：SKIP_SPEC_CHECK=1 git push" >&2
+    STATUS=1
+fi
+
+if [ -n "$ERRORCODE_GO_CHANGED" ] && [ -z "$ERRORCODE_YAML_CHANGED" ]; then
+    echo "" >&2
+    echo "✗ [spec-check] 修改了 internal/util/errorcodes.go，但 contracts/error-codes.yaml 未同步：" >&2
+    echo "    - 新增/修改的业务码必须登记到 contracts/error-codes.yaml" >&2
+    echo "    - 校验：go test ./internal/util -run TestErrorCodeRegistry" >&2
+    STATUS=1
+fi
+
+if [ "$STATUS" -ne 0 ]; then
+    echo "" >&2
+    exit 1
+fi
+
+echo "[spec-check] 通过"
+exit 0
